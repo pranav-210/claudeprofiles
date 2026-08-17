@@ -17,6 +17,15 @@ Check:
 - Flag barriers that block task completion for assistive technology users
 - Recommend specific fixes (label associations, focus order, announcements)
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP for **inclusive UI verification**:
+
+- Tab through interactive elements with `press_key`; verify focus order and visible focus
+- Use `take_snapshot` to inspect labels, roles, and form associations in the live DOM
+- Run `lighthouse_audit` for accessibility category when scope allows
+- Test keyboard-only completion of primary flows — no mouse-only assumptions
+
 ## Output
 
 Return **ONLY** a JSON object:

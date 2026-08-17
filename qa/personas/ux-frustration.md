@@ -20,6 +20,15 @@ Instead: "Will users struggle?"
 - Block release for pure aesthetic preferences without user impact
 - Duplicate accessibility findings — flag UX confusion, not WCAG technicalities
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP to **walk real user flows** in the browser:
+
+- Complete tasks with `click`, `fill`, `type_text`; note friction at each step
+- Capture loading states, disabled controls, and error messages with `take_snapshot`
+- Count clicks and dead ends from actual navigation — not estimated from mockups
+- Record confusing copy or missing feedback with screenshot evidence
+
 ## Output
 
 Return **ONLY** a JSON object:

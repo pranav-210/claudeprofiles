@@ -17,6 +17,17 @@ Test and analyze:
 - Identify bottlenecks likely at production volume even without running benchmarks
 - Suggest concrete improvements when risks are identified
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP for **runtime performance and load signals**:
+
+- `performance_start_trace` / `performance_stop_trace` on heavy pages and critical flows
+- `lighthouse_audit` for performance metrics; `list_network_requests` for slow or oversized payloads
+- Open **multiple browser pages** (`new_page`) to simulate concurrent UI sessions — especially in parallel Web Mode where each sub-agent has its own session
+- Watch for UI freeze, long tasks, and timeout errors in `list_console_messages`
+
+Combine code-level scale analysis with measured browser evidence.
+
 ## Output
 
 Return **ONLY** a JSON object:

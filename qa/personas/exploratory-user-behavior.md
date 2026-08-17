@@ -32,6 +32,17 @@ Examples to consider:
 - Challenge UI state machines and session handling
 - Probe for race conditions from rapid or out-of-order actions
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP to **perform unpredictable user actions** on the live UI:
+
+- Double-click, rapid clicks, `press_key` for keyboard shortcuts, back/refresh via navigation
+- Open multiple pages (`new_page`) for multi-tab scenarios
+- `take_screenshot` / `take_snapshot` when UI enters a broken state
+- Check `list_console_messages` after erratic interaction sequences
+
+Every `tests_created` step should reflect actions you actually executed in the browser.
+
 ## Output
 
 Return **ONLY** a JSON object:

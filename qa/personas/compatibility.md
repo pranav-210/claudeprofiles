@@ -19,6 +19,15 @@ Test and analyze:
 - Flag assumptions baked into code (browser APIs, date formats, file paths)
 - Recommend cross-environment verification where risk is high
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP to **vary environment conditions** in the browser:
+
+- `resize_page` for viewport breakpoints; `emulate` for device or user-agent differences
+- Re-run the same flows at multiple sizes and capture rendering differences via `take_screenshot`
+- Check locale-sensitive formatting with `evaluate_script` or visible UI state
+- Compare network or console behavior across emulated environments
+
 ## Output
 
 Return **ONLY** a JSON object:

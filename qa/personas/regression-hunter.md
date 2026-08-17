@@ -22,6 +22,15 @@ Test:
 - Map shared logic paths that a localized change might unintentionally alter
 - Recommend targeted regression tests, not vague "retest everything"
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP to **verify previously working UI flows** still pass:
+
+- Re-run stable user journeys from the Application Context Package in the live app
+- Compare current UI behavior (snapshots, console, network) against expected workflows
+- Prioritize flows touching changed modules or shared components
+- Capture regression evidence with `take_screenshot` and failed-request details
+
 ## Output
 
 Return **ONLY** a JSON object:

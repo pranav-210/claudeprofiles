@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "managedBy": "claudeprofiles",
+  "description": "Canonical profile registry. Prompt bodies live at repo root (*.md); this file holds host-agnostic deploy metadata only.",
+  "profiles": {
+    "pm": {
+      "source": "pm.md",
+      "slashCommand": "pm",
+      "skill": {
+        "name": "pm",
+        "description": "Product Manager for PRDs, user stories, product strategy, and outcome-oriented feature definition. Use when the user invokes /pm."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "tpm": {
+      "source": "tpm.md",
+      "slashCommand": "tpm",
+      "skill": {
+        "name": "tpm",
+        "description": "Technical Product Manager bridging product and engineering on feasibility, roadmaps, and technical requirements. Use when the user invokes /tpm."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "ba": {
+      "source": "ba.md",
+      "slashCommand": "ba",
+      "skill": {
+        "name": "ba",
+        "description": "Business Analyst for requirements, process flows, acceptance criteria, and stakeholder alignment. Use when the user invokes /ba."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "architect": {
+      "source": "architect.md",
+      "slashCommand": "architect",
+      "skill": {
+        "name": "architect",
+        "description": "Solution and system architect for scalability, API design, data modeling, and architecture reviews. Use when the user invokes /architect."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "techlead": {
+      "source": "techlead.md",
+      "slashCommand": "techlead",
+      "skill": {
+        "name": "techlead",
+        "description": "Engineering lead for technical direction, code review standards, team practices, and delivery trade-offs. Use when the user invokes /techlead."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "ux": {
+      "source": "ux.md",
+      "slashCommand": "ux",
+      "skill": {
+        "name": "ux",
+        "description": "UX designer for user flows, wireframes, usability, and experience critique. Use when the user invokes /ux."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "ui": {
+      "source": "ui.md",
+      "slashCommand": "ui",
+      "skill": {
+        "name": "ui",
+        "description": "UI designer and design engineer for visual systems, components, and interface implementation guidance. Use when the user invokes /ui."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "engineer": {
+      "source": "engineer.md",
+      "slashCommand": "engineer",
+      "skill": {
+        "name": "engineer",
+        "description": "Senior software engineer for implementation, refactoring, and code review. Use when the user invokes /engineer."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "specialized-engineer": {
+      "source": "specialized-engineer.md",
+      "slashCommand": "specialized-engineer",
+      "skill": {
+        "name": "specialized-engineer",
+        "description": "Specialized engineer for data, security, platform, and domain-specific implementation. Use when the user invokes /specialized-engineer."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "debugger": {
+      "source": "debugger.md",
+      "slashCommand": "debugger",
+      "skill": {
+        "name": "debugger",
+        "description": "Debugger for systematic root-cause analysis, reproduction, and fix verification. Use when the user invokes /debugger."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "qa": {
+      "source": "qa.md",
+      "slashCommand": "qa",
+      "skill": {
+        "name": "qa",
+        "description": "QA Director orchestrating 12 specialized QA personas in parallel (fast) or deep sequential (comprehensive) mode. Use /qa, /qa --deep, /qa --parallel, /qa --web for live browser testing via Chrome DevTools MCP, or when the user asks for full QA team review.",
+        "disableModelInvocation": true
+      },
+      "assets": [
+        {
+          "id": "qa-personas",
+          "source": "qa/personas",
+          "claude-code": { "dest": "personas" },
+          "cursor": { "skill": "qa", "dest": "personas" }
+        }
+      ],
+      "hosts": ["claude-code", "cursor"]
+    },
+    "qa-classic": {
+      "source": "qa-classic.md",
+      "slashCommand": "qa-classic",
+      "skill": {
+        "name": "qa-classic",
+        "description": "Single-persona QA Engineer for test cases and test plans without multi-agent orchestration. Use when the user invokes /qa-classic.",
+        "disableModelInvocation": true
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "sdet": {
+      "source": "sdet.md",
+      "slashCommand": "sdet",
+      "skill": {
+        "name": "sdet",
+        "description": "SDET for test automation architecture, frameworks, CI integration, and quality engineering. Use when the user invokes /sdet."
+      },
+      "hosts": ["claude-code", "cursor"]
+    }
+  }
+}

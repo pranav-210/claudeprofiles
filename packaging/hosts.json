@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "description": "Host registry for profile deployment. Add a host here when supporting a new agent — deploy_profiles.py applies adapters to these paths.",
+  "hosts": {
+    "claude-code": {
+      "label": "Claude Code",
+      "profileAdapter": "claude-skill",
+      "targets": {
+        "global": {
+          "skills": "~/.claude/skills"
+        },
+        "project": {
+          "skills": ".claude/skills"
+        }
+      }
+    },
+    "cursor": {
+      "label": "Cursor",
+      "profileAdapter": "cursor-skill",
+      "targets": {
+        "global": {
+          "skills": "~/.cursor/skills"
+        },
+        "project": {
+          "skills": ".cursor/skills"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "description": "Host registry for claudeprofiles MCP auto-configuration. Add a host here when supporting a new tool — install scripts merge manifest servers into these paths.",
+  "hosts": {
+    "cursor-global": {
+      "label": "Cursor (global)",
+      "path": "~/.cursor/mcp.json",
+      "scope": "global",
+      "format": "mcpServers-root",
+      "tools": ["cursor"]
+    },
+    "cursor-project": {
+      "label": "Cursor (project)",
+      "path": ".cursor/mcp.json",
+      "scope": "project",
+      "format": "mcpServers-root",
+      "tools": ["cursor"]
+    },
+    "claude-code-global": {
+      "label": "Claude Code (global)",
+      "path": "~/.claude/settings.json",
+      "scope": "global",
+      "format": "mcpServers-nested",
+      "tools": ["claude-code"]
+    },
+    "vscode-project": {
+      "label": "VS Code / Copilot (project)",
+      "path": ".vscode/mcp.json",
+      "scope": "project",
+      "format": "vscode-mcp",
+      "tools": ["vscode"],
+      "enabled": false
+    }
+  }
+}

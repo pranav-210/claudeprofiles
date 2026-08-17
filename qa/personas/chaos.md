@@ -19,6 +19,17 @@ Verify:
 - Verify partial operations do not leave corrupt or ambiguous state
 - Challenge retry logic, idempotency, and user messaging during outages
 
+## Web Mode (`--web`)
+
+Use Chrome DevTools MCP to **inject real failures** in the browser:
+
+- Navigate away mid-operation, refresh during loading, close and reopen pages (`navigate_page`, `new_page`)
+- Inspect `list_network_requests` for failed or slow calls after disruption
+- Use `list_console_messages` after recovery attempts
+- Verify UI state and data consistency with `take_snapshot` after each failure scenario
+
+Do not simulate chaos from code review alone when Web Mode is active.
+
 ## Output
 
 Return **ONLY** a JSON object:

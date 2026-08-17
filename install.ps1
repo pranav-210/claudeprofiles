@@ -1,46 +1,85 @@
 # Install Claude Profiles (including Multi-Persona QA) for Claude Code and Cursor
-# Usage: .\install.ps1 [-Scope Project|Global|All]
+# Usage: .\install.ps1 [-Scope Project|Global|All] [-SkipMcp] [-ForceMcp]
 
 param(
     [ValidateSet('Project', 'Global', 'All')]
-    [string]$Scope = 'All'
+    [string]$Scope = 'All',
+    [switch]$SkipMcp,
+    [switch]$ForceMcp
 )
 
 $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
-$profiles = @('pm','tpm','ba','architect','techlead','ux','ui','engineer','specialized-engineer','debugger','qa','qa-classic','sdet')
 
-function Install-Claude {
-    param([string]$CommandsDir, [string]$QaDir)
-    New-Item -ItemType Directory -Force -Path $CommandsDir | Out-Null
-    foreach ($p in $profiles) {
-        Copy-Item -Path (Join-Path $src "$p.md") -Destination (Join-Path $CommandsDir "$p.md") -Force
+function Get-Python {
+    foreach ($candidate in @('python', 'python3', 'py')) {
+        if (Get-Command $candidate -ErrorAction SilentlyContinue) {
+            return $candidate
+        }
     }
-    if (Test-Path $QaDir) { Remove-Item -Path $QaDir -Recurse -Force }
-    Copy-Item -Path (Join-Path $src 'qa') -Destination $QaDir -Recurse -Force
-    Write-Host "Claude: $CommandsDir + $QaDir"
+    return $null
 }
 
-function Install-Cursor {
-    param([string]$SkillsDir)
-    $qaSkill = Join-Path $SkillsDir 'qa'
-    $qaClassicSkill = Join-Path $SkillsDir 'qa-classic'
-    New-Item -ItemType Directory -Force -Path (Join-Path $qaSkill 'personas') | Out-Null
-    New-Item -ItemType Directory -Force -Path $qaClassicSkill | Out-Null
-    Copy-Item -Path (Join-Path $src 'cursor\qa\SKILL.md') -Destination (Join-Path $qaSkill 'SKILL.md') -Force
-    Copy-Item -Path (Join-Path $src 'cursor\qa-classic\SKILL.md') -Destination (Join-Path $qaClassicSkill 'SKILL.md') -Force
-    Copy-Item -Path (Join-Path $src 'qa\personas\*') -Destination (Join-Path $qaSkill 'personas') -Force
-    Write-Host "Cursor: $SkillsDir (qa + qa-classic skills)"
+function Install-Profiles {
+    param([string]$ProfileScope)
+    $deployScript = Join-Path $src 'scripts\deploy_profiles.py'
+    if (-not (Test-Path $deployScript)) {
+        throw "Profile deploy script not found: $deployScript"
+    }
+
+    $python = Get-Python
+    if (-not $python) {
+        throw 'Python not found — required for profile deployment. Install Python 3 or run: python scripts/deploy_profiles.py'
+    }
+
+    & $python $deployScript --repo-root $src --scope $ProfileScope
 }
 
-if ($Scope -eq 'Global' -or $Scope -eq 'All') {
-    Install-Claude -CommandsDir (Join-Path $env:USERPROFILE '.claude\commands') -QaDir (Join-Path $env:USERPROFILE '.claude\qa')
-    Install-Cursor -SkillsDir (Join-Path $env:USERPROFILE '.cursor\skills')
+function Install-Mcp {
+    param([string]$McpScope)
+    $mergeScript = Join-Path $src 'scripts\merge_mcp.py'
+    if (-not (Test-Path $mergeScript)) {
+        Write-Warning "MCP merge script not found: $mergeScript"
+        return
+    }
+
+    $python = Get-Python
+    if (-not $python) {
+        Write-Warning 'Python not found — skipping MCP auto-configuration. Install Python 3 or run: python scripts/merge_mcp.py'
+        return
+    }
+
+    $mcpArgs = @($mergeScript, '--repo-root', $src, '--scope', $McpScope)
+    if ($ForceMcp) { $mcpArgs += '--force' }
+    & $python @mcpArgs
 }
 
-if ($Scope -eq 'Project' -or $Scope -eq 'All') {
-    Install-Claude -CommandsDir (Join-Path $src '.claude\commands') -QaDir (Join-Path $src '.claude\qa')
-    Install-Cursor -SkillsDir (Join-Path $src '.cursor\skills')
+$profileScope = switch ($Scope) {
+    'Global' { 'global' }
+    'Project' { 'project' }
+    default { 'all' }
+}
+
+Install-Profiles -ProfileScope $profileScope
+
+if (-not $SkipMcp) {
+    $mcpScope = switch ($Scope) {
+        'Global' { 'global' }
+        'Project' { 'project' }
+        default { 'all' }
+    }
+    Install-Mcp -McpScope $mcpScope
+}
+
+$claudeSkills = Join-Path $env:USERPROFILE '.claude\skills'
+$cursorSkills = Join-Path $env:USERPROFILE '.cursor\skills'
+if ($Scope -in @('Global', 'All')) {
+    Write-Host "Claude Code skills: $claudeSkills"
+    Write-Host "Cursor skills:      $cursorSkills"
+}
+if ($Scope -in @('Project', 'All')) {
+    Write-Host "Project Claude skills: $(Join-Path $src '.claude\skills')"
+    Write-Host "Project Cursor skills: $(Join-Path $src '.cursor\skills')"
 }
 
 Write-Host 'Done. Restart Claude Code / Cursor chat sessions to pick up changes.'

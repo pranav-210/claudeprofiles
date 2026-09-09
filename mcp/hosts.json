@@ -17,10 +17,17 @@
       "tools": ["cursor"]
     },
     "claude-code-global": {
-      "label": "Claude Code (global)",
-      "path": "~/.claude/settings.json",
+      "label": "Claude Code (user)",
+      "path": "~/.claude.json",
       "scope": "global",
-      "format": "mcpServers-nested",
+      "format": "mcpServers-root",
+      "tools": ["claude-code"]
+    },
+    "claude-code-project": {
+      "label": "Claude Code (project)",
+      "path": ".mcp.json",
+      "scope": "project",
+      "format": "mcpServers-root",
       "tools": ["claude-code"]
     },
     "vscode-project": {

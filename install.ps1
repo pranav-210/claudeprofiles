@@ -1,11 +1,13 @@
 # Install Claude Profiles (including Multi-Persona QA) for Claude Code and Cursor
-# Usage: .\install.ps1 [-Scope Project|Global|All] [-SkipMcp] [-ForceMcp]
+# Usage: .\install.ps1 [-Scope Project|Global|All] [-SkipMcp] [-ForceMcp] [-DryRun] [-Validate]
 
 param(
     [ValidateSet('Project', 'Global', 'All')]
     [string]$Scope = 'All',
     [switch]$SkipMcp,
-    [switch]$ForceMcp
+    [switch]$ForceMcp,
+    [switch]$DryRun,
+    [switch]$Validate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,11 +15,26 @@ $src = $PSScriptRoot
 
 function Get-Python {
     foreach ($candidate in @('python', 'python3', 'py')) {
-        if (Get-Command $candidate -ErrorAction SilentlyContinue) {
+        $cmd = Get-Command $candidate -ErrorAction SilentlyContinue
+        if ($cmd) {
+            # Skip the Microsoft Store WindowsApps alias stub (exits 9009, does nothing).
+            if ($cmd.Source -and $cmd.Source -like '*WindowsApps*') { continue }
             return $candidate
         }
     }
     return $null
+}
+
+function Invoke-Python {
+    param([string[]]$Arguments, [string]$What)
+    $python = Get-Python
+    if (-not $python) {
+        throw "Python not found - required for $What. Install Python 3 or run the script under scripts\ manually."
+    }
+    & $python @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$What failed (exit code $LASTEXITCODE). Aborting."
+    }
 }
 
 function Install-Profiles {
@@ -26,13 +43,9 @@ function Install-Profiles {
     if (-not (Test-Path $deployScript)) {
         throw "Profile deploy script not found: $deployScript"
     }
-
-    $python = Get-Python
-    if (-not $python) {
-        throw 'Python not found — required for profile deployment. Install Python 3 or run: python scripts/deploy_profiles.py'
-    }
-
-    & $python $deployScript --repo-root $src --scope $ProfileScope
+    $deployArgs = @($deployScript, '--repo-root', $src, '--scope', $ProfileScope)
+    if ($DryRun) { $deployArgs += '--dry-run' }
+    Invoke-Python -Arguments $deployArgs -What 'profile deployment'
 }
 
 function Install-Mcp {
@@ -42,33 +55,28 @@ function Install-Mcp {
         Write-Warning "MCP merge script not found: $mergeScript"
         return
     }
-
-    $python = Get-Python
-    if (-not $python) {
-        Write-Warning 'Python not found — skipping MCP auto-configuration. Install Python 3 or run: python scripts/merge_mcp.py'
-        return
-    }
-
     $mcpArgs = @($mergeScript, '--repo-root', $src, '--scope', $McpScope)
     if ($ForceMcp) { $mcpArgs += '--force' }
-    & $python @mcpArgs
+    if ($DryRun) { $mcpArgs += '--dry-run' }
+    Invoke-Python -Arguments $mcpArgs -What 'MCP configuration'
 }
 
-$profileScope = switch ($Scope) {
+$scopeArg = switch ($Scope) {
     'Global' { 'global' }
     'Project' { 'project' }
     default { 'all' }
 }
 
-Install-Profiles -ProfileScope $profileScope
+if ($Validate) {
+    Invoke-Python -Arguments @((Join-Path $src 'scripts\deploy_profiles.py'), '--repo-root', $src, '--validate') -What 'profile validation'
+    Write-Host 'Validation complete.'
+    return
+}
+
+Install-Profiles -ProfileScope $scopeArg
 
 if (-not $SkipMcp) {
-    $mcpScope = switch ($Scope) {
-        'Global' { 'global' }
-        'Project' { 'project' }
-        default { 'all' }
-    }
-    Install-Mcp -McpScope $mcpScope
+    Install-Mcp -McpScope $scopeArg
 }
 
 $claudeSkills = Join-Path $env:USERPROFILE '.claude\skills'
@@ -82,4 +90,8 @@ if ($Scope -in @('Project', 'All')) {
     Write-Host "Project Cursor skills: $(Join-Path $src '.cursor\skills')"
 }
 
-Write-Host 'Done. Restart Claude Code / Cursor chat sessions to pick up changes.'
+if ($DryRun) {
+    Write-Host 'Dry run complete - no files were written.'
+} else {
+    Write-Host 'Done. Restart Claude Code / Cursor chat sessions to pick up changes.'
+}

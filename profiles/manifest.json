@@ -107,6 +107,12 @@
           "source": "qa/personas",
           "claude-code": { "dest": "personas" },
           "cursor": { "skill": "qa", "dest": "personas" }
+        },
+        {
+          "id": "qa-references",
+          "source": "qa/references",
+          "claude-code": { "dest": "references" },
+          "cursor": { "skill": "qa", "dest": "references" }
         }
       ],
       "hosts": ["claude-code", "cursor"]
@@ -127,6 +133,70 @@
       "skill": {
         "name": "sdet",
         "description": "SDET for test automation architecture, frameworks, CI integration, and quality engineering. Use when the user invokes /sdet."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "sdlc": {
+      "source": "sdlc.md",
+      "slashCommand": "sdlc",
+      "skill": {
+        "name": "sdlc",
+        "description": "SDLC Orchestrator that chains PM, TPM, BA, Architect, Security, UX, UI, Tech Lead, Engineers, Data, DevOps, QA, SRE, Docs and Release end-to-end, enforcing artifact handoff gates. Use when the user invokes /sdlc.",
+        "disableModelInvocation": true
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "devops": {
+      "source": "devops.md",
+      "slashCommand": "devops",
+      "skill": {
+        "name": "devops",
+        "description": "DevOps / Platform Engineer for CI/CD pipelines, infrastructure-as-code, environment parity, secrets management, and deploy/rollback strategy. Use when the user invokes /devops."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "sre": {
+      "source": "sre.md",
+      "slashCommand": "sre",
+      "skill": {
+        "name": "sre",
+        "description": "Site Reliability Engineer for SLIs/SLOs and error budgets, alerting, observability, incident runbooks, and production-readiness review. Use when the user invokes /sre."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "security-engineer": {
+      "source": "security-engineer.md",
+      "slashCommand": "security-engineer",
+      "skill": {
+        "name": "security-engineer",
+        "description": "Security Engineer and threat modeler for STRIDE threat models, security requirements, secure-defaults, and secure-design review. Use when the user invokes /security-engineer."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "data-engineer": {
+      "source": "data-engineer.md",
+      "slashCommand": "data-engineer",
+      "skill": {
+        "name": "data-engineer",
+        "description": "Data Engineer / DBA for schema design, safe reversible migrations, indexing and query performance, data pipelines, and retention/PII handling. Use when the user invokes /data-engineer."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "tech-writer": {
+      "source": "tech-writer.md",
+      "slashCommand": "tech-writer",
+      "skill": {
+        "name": "tech-writer",
+        "description": "Technical Writer for user guides, API reference, README/CHANGELOG, release notes, and docs-vs-code sync checks. Use when the user invokes /tech-writer."
+      },
+      "hosts": ["claude-code", "cursor"]
+    },
+    "release-manager": {
+      "source": "release-manager.md",
+      "slashCommand": "release-manager",
+      "skill": {
+        "name": "release-manager",
+        "description": "Release Manager for go/no-go decisions aggregating QA, SRE, security and DevOps gates, release planning, rollback criteria, and post-release verification. Use when the user invokes /release-manager."
       },
       "hosts": ["claude-code", "cursor"]
     }

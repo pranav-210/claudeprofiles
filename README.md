@@ -1,42 +1,53 @@
-# Claude Profiles — Role-Based Slash Commands
+# Claude Profiles — an SDLC Role Suite + Multi-Persona QA
 
-A set of expert role personas for use as custom slash commands in VS Code (Claude Code extension) or Claude Agent.
+A suite of expert **role profiles** and a **multi-persona QA system**, deployed as slash-command
+skills for **Claude Code** and **Cursor**. Together they form one chained methodology for taking a
+software application from idea to verified release.
 
-## Available Profiles
+> **The full playbook:** [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — how the roles chain, the
+> artifact/ID conventions, and how to run it end-to-end.
 
-| Command | Role | Layer |
+## Profiles
+
+| Command | Role | Stage |
 |---------|------|-------|
-| `/pm` | Product Manager | Ideation & Product Definition |
-| `/tpm` | Technical Product Manager | Ideation & Product Definition |
-| `/ba` | Business Analyst | Ideation & Product Definition |
-| `/architect` | Solution / System Architect | Architecture & Technical Design |
-| `/techlead` | Engineering Lead / Tech Lead | Architecture & Technical Design |
-| `/ux` | UX Designer | Experience & Interface Design |
-| `/ui` | UI Designer / Design Engineer | Experience & Interface Design |
-| `/engineer` | Senior Software Engineer | Core Engineering |
-| `/specialized-engineer` | Specialized Engineer (Data/Security/Platform) | Core Engineering |
-| `/qa` | QA Director — Multi-Persona QA Intelligence System | Quality & Testing |
-| `/qa-classic` | QA Engineer / Tester (single persona, legacy) | Quality & Testing |
-| `/sdet` | SDET | Quality & Testing |
-| `/debugger` | Debugger | Core Engineering |
+| `/sdlc` | **SDLC Orchestrator** — chains every role end-to-end, enforcing handoff gates | Conductor |
+| `/pm` | Product Manager | Definition |
+| `/tpm` | Technical Product Manager | Definition |
+| `/ba` | Business Analyst | Definition |
+| `/architect` | Solution / System Architect | Architecture |
+| `/security-engineer` | Security Engineer / threat modeler | Architecture |
+| `/ux` | UX Designer | Design |
+| `/ui` | UI Designer / Design Engineer | Design |
+| `/techlead` | Engineering Lead / Tech Lead | Build |
+| `/engineer` | Senior Software Engineer | Build |
+| `/specialized-engineer` | Specialized Engineer (Data/Security/Platform router) | Build |
+| `/data-engineer` | Data Engineer / DBA | Build |
+| `/devops` | DevOps / Platform Engineer | Build |
+| `/debugger` | Debugger (root-cause + regression test) | Build |
+| `/qa` | **QA Director** — 21 personas + adversarial verification | Quality |
+| `/qa-classic` | Single-persona QA Engineer (lightweight) | Quality |
+| `/sdet` | SDET — test automation | Quality |
+| `/sre` | Site Reliability Engineer | Quality |
+| `/tech-writer` | Technical Writer | Release |
+| `/release-manager` | Release Manager — go/no-go + rollout | Release |
 
 ## Setup
 
-Works with **Claude Code** (slash commands) and **Cursor** (agent skills). Canonical prompt bodies live at the repo root (`*.md`). **Install transforms them per host** — no hand-maintained Cursor copies in git.
+Works with **Claude Code** and **Cursor**. Canonical prompt bodies live at the repo root (`*.md`);
+**install transforms them per host** into `SKILL.md` skills — no hand-maintained copies in git.
 
-### Install (recommended)
-
-From the `claudeprofiles` directory:
+### Install
 
 ```powershell
-# Windows
-.\install.ps1 -Scope Global     # ~/.claude + ~/.cursor
-.\install.ps1 -Scope Project    # .claude + .cursor in this repo
-.\install.ps1                   # both
+# Windows (PowerShell)
+.\install.ps1 -Scope Global     # ~/.claude/skills + ~/.cursor/skills + MCP
+.\install.ps1 -Scope Project    # .claude/skills + .cursor/skills in this repo
+.\install.ps1                   # both scopes
 ```
 
 ```bash
-# macOS/Linux
+# macOS / Linux (or Git Bash on Windows)
 chmod +x install.sh
 ./install.sh global
 ./install.sh project
@@ -45,144 +56,144 @@ chmod +x install.sh
 
 **What install does:**
 
-1. `scripts/deploy_profiles.py` — reads `profiles/manifest.json` + `packaging/hosts.json`, deploys to each agent
-2. `scripts/merge_mcp.py` — merges MCP servers from `mcp/manifest.json` (skip with `-SkipMcp`)
+1. `scripts/deploy_profiles.py` — reads `profiles/manifest.json` + `packaging/hosts.json`, renders
+   each profile to a per-host `SKILL.md`, and copies the QA assets (`qa/personas`, `qa/references`).
+2. `scripts/merge_mcp.py` — merges MCP servers from `mcp/manifest.json` into each host's config
+   (skip with `-SkipMcp` / `--skip-mcp`).
 
 ```text
-profiles/manifest.json + *.md  ──►  deploy_profiles.py  ──►  ~/.claude/skills/
-packaging/hosts.json                                    ──►  ~/.cursor/skills/
-mcp/manifest.json          ──►  merge_mcp.py         ──►  ~/.cursor/mcp.json, etc.
+profiles/manifest.json + *.md  ──►  deploy_profiles.py  ──►  ~/.claude/skills/<name>/SKILL.md
+packaging/hosts.json           + qa/personas + qa/references   ~/.cursor/skills/<name>/SKILL.md
+mcp/manifest.json + mcp/hosts.json ──► merge_mcp.py  ──►  ~/.claude.json, .mcp.json, ~/.cursor/mcp.json
 ```
 
 Restart Claude Code / Cursor chat sessions after install.
 
 **Options:**
 
-```powershell
-.\install.ps1 -Scope Global -SkipMcp      # profiles only
-.\install.ps1 -Scope Global -ForceMcp     # refresh claudeprofiles MCP entries
+| PowerShell | Bash | Effect |
+|---|---|---|
+| `-SkipMcp` | `--skip-mcp` | Deploy profiles only, no MCP changes |
+| `-ForceMcp` | `--force-mcp` | Refresh claudeprofiles-managed MCP entries (never touches your own) |
+| `-DryRun` | `--dry-run` | Print every action without writing a single file |
+| `-Validate` | `--validate` | Check manifest ↔ files ↔ hosts consistency and exit (CI-friendly) |
+
+### Validate before installing
+
+```bash
+python scripts/deploy_profiles.py --validate     # or: ./install.sh --validate
 ```
+This verifies every manifest profile has its source `.md`, every asset directory exists, every host
+id is registered, descriptions are single-line, skill names are directory-safe, and no root `*.md`
+is an orphan (present but not in the manifest). CI can gate on it.
 
-### Manual install (advanced)
+### Manual install (no Python)
 
-If you cannot run Python, copy root `*.md` into `~/.claude/skills/<name>/SKILL.md` (with YAML frontmatter `name` + `description`) and `cp -r qa/personas ~/.claude/skills/qa/personas`.
+Copy each root `*.md` into `~/.claude/skills/<name>/SKILL.md` with YAML frontmatter (`name`,
+`description`, and `disable-model-invocation: true` for `qa`, `qa-classic`, and `sdlc`), then copy
+the QA assets:
+
+```bash
+cp -r qa/personas   ~/.claude/skills/qa/personas
+cp -r qa/references ~/.claude/skills/qa/references
+```
 
 ## Usage
 
-```
-/pm Define a feature for onboarding new users with social login
-
-/architect Design the backend service for a real-time notification system
-
-/qa Test this new employee import feature
-
+```text
+/sdlc Build a payroll correction workflow with approvals   # orchestrate the whole feature
+/pm   Define onboarding with social login
+/architect Design the backend for real-time notifications
+/qa        Test this employee-import feature                # parallel multi-persona QA
 /qa --deep Test the payment reconciliation module end-to-end
-
-/qa --parallel Quick sweep of the login flow changes
-
-/qa-classic Write test cases for the checkout flow including payment failure scenarios
-
-/engineer Review the following authentication middleware for security and correctness
+/qa --web  https://localhost:3000/checkout                  # live browser testing
+/debugger  Users intermittently see a blank dashboard after login
 ```
 
-You can also invoke them with selected code in your editor — files that include `$SELECTION` will automatically include your highlighted code.
+- **`$ARGUMENTS`** — text typed after the command. Every profile has a fallback when it's empty
+  (it locates the relevant artifacts or asks).
+- **`$SELECTION`** — code/text selected in the editor (Cursor). Profiles that touch code include it;
+  in the Claude Code CLI (no editor selection), the profile locates the relevant files instead.
 
-## Dynamic Placeholders
+## The QA system (`/qa`)
 
-- `$ARGUMENTS` — text you type after the command name
-- `$SELECTION` — code or text selected in your editor at time of invocation
+A **QA Director** orchestrates 21 specialized personas — each owning a distinct bug population —
+then **adversarially verifies** their findings before calling anything a defect.
 
-## File Structure
+```
+QA Director
+ ├─ requirement-compliance   ├─ security-abuse         ├─ concurrency-race        ├─ observability
+ ├─ exploratory-user-behavior├─ performance-scalability├─ api-contract            ├─ input-validation-fuzzing
+ ├─ integration-impact       ├─ data-integrity         ├─ privacy-data-protection ├─ configuration-environment
+ ├─ regression-hunter        ├─ ux-frustration         ├─ i18n-localization       └─ error-path
+ ├─ accessibility            ├─ compatibility          ├─ upgrade-migration
+ └─ chaos                    └─ domain-expert
+```
+
+**What makes it find more real bugs with fewer false positives:**
+
+- **Risk-based selection** — the Director triages the change and runs only the relevant personas.
+- **One canonical finding schema** — `location`, `evidence_excerpt`, `oracle_violated`, and
+  independent `severity` / `likelihood` / `confidence` axes (`qa/references/finding-schema.md`).
+- **Adversarial verification** — every P0/P1 faces a 3-voter refutation panel under a kill mandate;
+  only **CONFIRMED** findings drive the verdict (`qa/references/verification-protocol.md`).
+- **Deep heuristic catalogs** — SFDIPOT coverage, attack data, consistency oracles, tours per
+  persona (`qa/references/heuristics.md`).
+- **Honest coverage** — a report says what was tested, what passed, and what was *not* examined,
+  then computes **GO / GO-WITH-RISKS / NO-GO**.
+
+| Mode | Invocation | Behavior |
+|------|------------|----------|
+| **Parallel** (default) | `/qa …` | Dispatches personas as parallel sub-agents — fast, isolated lenses |
+| **Deep** | `/qa --deep …` | Director adopts each persona sequentially — slower, full context |
+| **Web** | `/qa --web …` | Web-capable personas drive a real browser via Chrome DevTools MCP |
+| **Exhaustive** | `/qa --exhaustive …` | Adds a bounded re-hunt loop + cross-model verifier |
+| **Selective** | `/qa --personas security,data …` | Runs only the named personas |
+
+### Web QA and MCP
+
+`/qa --web` uses **Chrome DevTools MCP** for web-capable personas. `mcp/manifest.json` defines the
+server once; `mcp/hosts.json` maps each host to its config file, and `merge_mcp.py` merges entries
+**idempotently** — your own MCP servers are never overwritten (even with `--force`, which only
+refreshes claudeprofiles-managed entries). Prerequisite: Node.js 18+.
+
+MCP targets by host (corrected to where each tool actually reads MCP config):
+
+```text
+Claude Code (user)     ~/.claude.json         (top-level mcpServers)
+Claude Code (project)  .mcp.json              (top-level mcpServers)
+Cursor (global)        ~/.cursor/mcp.json
+Cursor (project)       .cursor/mcp.json
+```
+
+## File structure
 
 ```
 claudeprofiles/
 ├── README.md
 ├── install.ps1 / install.sh
-├── pm.md, tpm.md, …       # Canonical prompt bodies (agent-agnostic)
-├── qa.md, qa-classic.md
-├── profiles/
-│   └── manifest.json      # Deploy metadata (skill names, descriptions, assets)
-├── packaging/
-│   └── hosts.json         # Per-agent install paths + adapters
-├── qa/personas/           # QA persona prompts (bundled asset)
-├── mcp/
-│   ├── manifest.json
-│   └── hosts.json
+├── pm.md, tpm.md, ba.md, …            # 20 canonical profile bodies (agent-agnostic)
+├── qa.md, qa-classic.md, sdet.md
+├── docs/
+│   ├── METHODOLOGY.md                 # the end-to-end playbook
+│   └── profile-authoring.md           # the common role skeleton + SDLC pipeline spec
+├── qa/
+│   ├── personas/                      # 21 QA persona prompts (bundled asset)
+│   └── references/                    # shared QA references (schema, heuristics, rubric, …)
+├── profiles/manifest.json             # deploy metadata (skill names, descriptions, assets)
+├── packaging/hosts.json               # per-host install paths + adapters
+├── mcp/{manifest.json,hosts.json}     # MCP servers + per-host config paths
 └── scripts/
-    ├── deploy_profiles.py # Profile → Claude commands / Cursor skills
-    └── merge_mcp.py
+    ├── deploy_profiles.py             # profile → SKILL.md; --validate / --dry-run
+    └── merge_mcp.py                   # idempotent MCP merge; --dry-run
 ```
 
-## Multi-Persona QA (`/qa`)
+## Extending the suite
 
-The enhanced `/qa` command runs a **QA Director** that simulates a full QA team using 12 specialized personas:
-
-```
-QA Director
-    ├── Requirement Compliance QA
-    ├── Exploratory User Behavior QA
-    ├── Integration Impact QA
-    ├── Regression Hunter QA
-    ├── Security Abuse QA
-    ├── Performance & Scalability QA
-    ├── Data Integrity QA
-    ├── UX Frustration QA
-    ├── Accessibility QA
-    ├── Compatibility QA
-    ├── Chaos QA
-    └── Domain Expert QA
-```
-
-### Execution modes
-
-| Mode | Invocation | Behavior |
-|------|------------|----------|
-| **Parallel** (default) | `/qa …` or `/qa --parallel …` | Dispatches 12 sub-agents in parallel — fast, independent lenses; context is split per agent |
-| **Deep** | `/qa --deep …`, `/qa --sequential …`, or `/qa --comprehensive …` | Runs each persona one-by-one in main context on the same application unit — slower, more accurate, full context per persona |
-| **Web** | `/qa --web …` (combines with parallel or deep) | Web-capable personas drive a real browser via **Chrome DevTools MCP** — live UI interaction, console/network evidence, multi-browser load runs |
-
-Each persona returns structured JSON findings. The Director consolidates them into a single **QA Execution Report** with prioritized defects, test cases, regression recommendations, and release confidence.
-
-Use `/qa --deep` when accuracy matters more than speed (complex features, large codebases, pre-release validation). Use `/qa --parallel` for quick multi-perspective sweeps. Use `/qa --web` when the app is running and UI personas must perform **manual-style browser testing** (exploratory, UX, accessibility, compatibility, chaos, performance/load, regression).
-
-Use `/qa-classic` when you want the original single QA Engineer persona without team orchestration.
-
-### Web QA and MCP auto-setup
-
-`/qa --web` enables **Chrome DevTools MCP** for web-capable personas (exploratory, UX, accessibility, compatibility, chaos, performance, regression). Each parallel sub-agent can open its own browser session for concurrent UI and load-style testing. MCP config is merged automatically — do not hand-edit unless customizing.
-
-**Web-capable personas** use live browser tools when `--web` is set; all other personas remain code/static analysis.
-
-**Examples:**
-
-```text
-/qa --web https://localhost:3000/dashboard
-/qa --deep --web Test checkout flow at https://staging.example.com
-/qa --web --personas ux,accessibility,performance https://app.example.com
-```
-
-**One manifest, many hosts:** `mcp/manifest.json` defines required MCP servers once. `mcp/hosts.json` maps each IDE (Cursor, Claude Code, VS Code, …) to its config file path. `scripts/merge_mcp.py` merges entries **idempotently** — existing user-defined servers are preserved; only missing `claudeprofiles`-managed servers are added.
-
-```text
-mcp/manifest.json  ──►  scripts/merge_mcp.py  ──►  ~/.cursor/mcp.json
-                                              ──►  ~/.claude/settings.json (mcpServers)
-                                              ──►  .cursor/mcp.json (project scope)
-```
-
-**Install (profiles + MCP in one step):**
-
-```powershell
-.\install.ps1 -Scope Global          # skills/commands + MCP for Cursor + Claude Code
-.\install.ps1 -Scope Global -ForceMcp   # update claudeprofiles-managed MCP entries
-.\install.ps1 -Scope Global -SkipMcp     # profiles only, no MCP changes
-```
-
-```bash
-./install.sh global
-./install.sh global --force-mcp
-./install.sh global --skip-mcp
-```
-
-**Adding a new agent:** add one entry to `packaging/hosts.json` (profiles) or `mcp/hosts.json` (MCP) — no duplicate prompt files.
-
-**Prerequisites:** Node.js 18+ (for `npx chrome-devtools-mcp`). Restart IDE chat sessions after install.
+- **New role profile** — add a root `<name>.md` (follow `docs/profile-authoring.md`) **and** a
+  `profiles/manifest.json` entry (`source`, `skill.name`, `skill.description`, `hosts`). Run
+  `--validate` to confirm it's wired; an orphan `*.md` fails validation.
+- **New QA persona** — add `qa/personas/<name>.md` (follow `qa/references/persona-authoring.md`).
+  It auto-deploys (the whole `qa/personas` tree is copied). Also add it to the registry table in
+  `qa.md` and to the QA persona list here so the Director dispatches it.
+- **New host** — add one entry to `packaging/hosts.json` (profiles) or `mcp/hosts.json` (MCP).
